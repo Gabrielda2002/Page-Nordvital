@@ -10,6 +10,13 @@ import slider12 from "@/assets/Imgs_carousel/slider12.webp";
 
 import { Image } from "astro:assets";
 
+const video = {
+  src: "/videos/navidad-nordvital.mp4",
+  poster: "/videos/navidad-nordvital-poster.webp",
+  alt: "NordVital IPS — Cuidando la magia de la Navidad",
+  telefono: "3174309873",
+};
+
 const images = [
   {
     src: slider12,
@@ -55,16 +62,41 @@ const images = [
 ---
 
 <div class="relative w-full h-full overflow-hidden">
-  <div class="relative overflow-hidden">
-    <div id="slides-container" class="flex transition-transform duration-500">
+  <div class="relative overflow-hidden aspect-[6883/2651]">
+    <div
+      id="slides-container"
+      class="flex h-full transition-transform duration-500"
+    >
+      <div class="w-full h-full shrink-0">
+        <a
+          href={`https://api.whatsapp.com/send?phone=${video.telefono}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block w-full h-full"
+          aria-label={`${video.alt}: escribir por WhatsApp`}
+        >
+          <video
+            class="w-full h-full object-cover"
+            src={video.src}
+            poster={video.poster}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-hidden="true"
+          ></video>
+        </a>
+      </div>
+
       {
         images.map((m) => (
-          <div class="w-full shrink-0">
+          <div class="w-full h-full shrink-0">
             <a href={`${m.telefono ? 'https://api.whatsapp.com/send?phone=' + m.telefono : '#'}`} target={`${m.telefono ? '_blank' : '_self'}`} class="block w-full h-full">
               <Image
                 src={m.src}
                 alt={m.alt}
-                class="w-full h-full bg-cover bg-center"
+                class="w-full h-full object-cover object-center"
                 widths={[721, 1080, 1560, 1920, 2260, 2560]}
                 sizes="100vw"
               />
@@ -100,28 +132,67 @@ const images = [
   const slidesContainer = document.getElementById("slides-container");
   const prevButton = document.getElementById("prev");
   const nextButton = document.getElementById("next");
-  let currentSlide = 0;
-  const totalSlides = 9;
 
-  function updateSlide() {
-    if (slidesContainer) {
+  if (slidesContainer) {
+    const totalSlides = slidesContainer.children.length;
+    const heroVideo = slidesContainer.querySelector("video");
+    let currentSlide = 0;
+    let autoplayTimer;
+
+    function updateSlide() {
       slidesContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
     }
+
+    function goTo(index) {
+      currentSlide = (index + totalSlides) % totalSlides;
+      updateSlide();
+
+      // Restart the video from the beginning when its slide comes back.
+      if (currentSlide === 0 && heroVideo) {
+        heroVideo.currentTime = 0;
+      }
+    }
+
+    function startAutoplay() {
+      clearInterval(autoplayTimer);
+      autoplayTimer = setInterval(() => goTo(currentSlide + 1), 5000);
+    }
+
+    prevButton?.addEventListener("click", () => {
+      goTo(currentSlide - 1);
+      startAutoplay();
+    });
+
+    nextButton?.addEventListener("click", () => {
+      goTo(currentSlide + 1);
+      startAutoplay();
+    });
+
+    startAutoplay();
+
+    // Play the hero video only while its slide is visible, and never when the
+    // visitor prefers reduced motion.
+    if (heroVideo) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let isVisible = false;
+
+      const syncPlayback = () => {
+        if (isVisible && !reducedMotion.matches) {
+          heroVideo.play().catch(() => {});
+        } else {
+          heroVideo.pause();
+        }
+      };
+
+      new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          syncPlayback();
+        },
+        { threshold: 0.25 },
+      ).observe(heroVideo);
+
+      reducedMotion.addEventListener("change", syncPlayback);
+    }
   }
-
-  prevButton?.addEventListener("click", () => {
-    currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-    updateSlide();
-  });
-
-  nextButton?.addEventListener("click", () => {
-    currentSlide = (currentSlide + 1) % totalSlides;
-    updateSlide();
-  });
-
-  // Auto-play
-  setInterval(() => {
-    currentSlide = (currentSlide + 1) % totalSlides;
-    updateSlide();
-  }, 5000);
 </script>
