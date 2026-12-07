@@ -17,12 +17,25 @@ import WhyChooseUs from "@/components/common/WhyChooseUs.astro";
 import img1 from "@/images/Sedes/Cucuta/Sede 6/SEDE-6-1.webp";
 import img2 from "@/images/Sedes/Cucuta/Sede 6/SEDE-6-2.webp";
 import img3 from "@/images/Sedes/Cucuta/Sede 6/SEDE-6-3.webp";
+import PopupInfo from "@/components/common/PopupInfo.astro";
+
+// popup edicto
+import edictoImg from "@/assets/edicto/EDICTO_3_Claudia.webp";
 ---
 
 <Layout
   title="Nordvital IPS | Servicios médicos de calidad en Colombia"
   description="Nordvital IPS ofrece servicios médicos de alta calidad, con 11 sedes habilitadas y atención personalizada. Consulta médica, especialistas y más."
 >
+  <PopupInfo
+    title="Edicto 3 - Aviso a posibles beneficiarios"
+    image={edictoImg}
+    imageAlt="Edicto 3: Aviso a posibles beneficiarios de persona fallecida"
+    storageKey="nv-popup-edicto-3-2026"
+    durationDays={7}
+    delayMs={1500}
+  />
+
   <div>
     <div>
       <CarouselHero />
